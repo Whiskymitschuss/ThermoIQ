@@ -1,5 +1,11 @@
 # Dartline
 
+[**Dartline für Android herunterladen (.apk)**](https://github.com/Whiskymitschuss/ThermoIQ/raw/refs/heads/main/downloads/Dartline.apk) · [Build und Prüfsumme](android/README.md)
+
+Öffne die heruntergeladene Datei auf deinem Android-Gerät und tippe auf **Installieren**. Falls Android nachfragt, erlaube die Installation für den verwendeten Browser oder Dateimanager. Diese Berechtigung kannst du danach wieder entziehen. Die App funktioniert ab Android 8 mit aktuellem Android System WebView und startet auch offline. Browser und Android-App speichern ihre Spielstände getrennt.
+
+## Browser-Version
+
 ![Dartline Startseite](docs/home.png)
 
 [Mobile Spielansicht](docs/match.png)

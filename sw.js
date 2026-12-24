@@ -1,4 +1,4 @@
-const cache = "dartline-v4";
+const cache = "dartline-v5";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -7,6 +7,11 @@ self.oninstall = (e) =>
         c.addAll([
           "./",
           "index.html",
+          "manifest.webmanifest",
+          "icons/dartline-192.png",
+          "icons/dartline-512.png",
+          "icons/maskable.png",
+          "icons/apple-touch.png",
           "style.css",
           "app.js",
           "match.css",

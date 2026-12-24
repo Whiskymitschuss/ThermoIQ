@@ -308,29 +308,28 @@ function rows() {
   ];
 }
 function csv() {
-  let link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob(
-      [
-        "\ufeff" +
-          rows()
-            .map((row) =>
-              row
-                .map(
-                  (x) =>
-                    '"' +
-                    String(x)
-                      .replace(/^[=+@-]/, "'$&")
-                      .replaceAll('"', '""') +
-                    '"',
-                )
-                .join(";"),
-            )
-            .join("\n"),
-      ],
-      { type: "text/csv" },
-    ),
-  );
+  const data =
+    "\ufeff" +
+    rows()
+      .map((row) =>
+        row
+          .map(
+            (x) =>
+              '"' +
+              String(x)
+                .replace(/^[=+@-]/, "'$&")
+                .replaceAll('"', '""') +
+              '"',
+          )
+          .join(";"),
+      )
+      .join("\n");
+  if (window.DartlineAndroid) {
+    window.DartlineAndroid.saveCsv(data);
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([data], { type: "text/csv" }));
   link.download = "dartline.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -761,6 +760,10 @@ document.onclick = (e) => {
         rows()
           .map((r) => esc(r.join("　")))
           .join("<br>");
+      if (window.DartlineAndroid) {
+        window.DartlineAndroid.printReport(report.innerHTML);
+        break;
+      }
       document.body.append(report);
       dialog.close();
       window.print();
@@ -773,9 +776,28 @@ document.onclick = (e) => {
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement) document.body.classList.remove("focus");
 });
+// Android Back unwinds the open view before putting the app in the background.
+function appBack() {
+  if (resultDialog.open) resultDialog.close();
+  else if (dialog.open) {
+    edit = -1;
+    factor = "S";
+    dialog.close();
+  } else if (document.body.classList.contains("focus")) {
+    document.body.classList.remove("focus");
+    if (document.fullscreenElement) document.exitFullscreen();
+  } else if (scale > 1 && !home && $("#pad").hidden) zoom(1);
+  else if (!home) switchScreen(true);
+  else return false;
+  return true;
+}
 loadSounds();
 remember();
 drawBoard(prefs.alt);
 render();
-if (location.protocol !== "file:" && "serviceWorker" in navigator)
+if (
+  !window.DartlineAndroid &&
+  location.protocol !== "file:" &&
+  "serviceWorker" in navigator
+)
   navigator.serviceWorker.register("./sw.js");

@@ -1,0 +1,7 @@
+# Private Android signing material never belongs in a public checkout.
+*.keystore
+*.jks
+*.p12
+*.pass
+*.apk.idsig
+local.properties
