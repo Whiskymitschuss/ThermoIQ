@@ -134,11 +134,17 @@ function render() {
     )
     .join("")}</div>
  <section class="visit"><div class="row"><h3>${icon("dart")}${t("Aufnahme", "Visit")} ${history.filter((x) => x.leg === leg && x.index === index && x.done).length + 1}</h3><span>${t("Summe", "Total")} <b class="accent">${sum}</b></span></div>
- <div class="slots">${[0, 1, 2].map((i) => (turn[i] ? btn("edit:" + turn[i].i, label(turn[i].h), "", "filled") : '<div class="' + (turn.length === i ? "next" : "") + '">' + icon("dart") + " " + (i + 1) + "</div>")).join("")}</div>
- <div class="buttons">${btn("undo", t("Zurück", "Undo"), "undo") + btn("hit:M", t("Fehlwurf", "Miss"), "miss")}</div></section>
+ <div class="slots">${[0, 1, 2].map((i) => (turn[i] ? btn("edit:" + turn[i].i, label(turn[i].h) + " · " + turn[i].value, "", "filled") : '<div class="' + (turn.length === i ? "next" : "") + '">' + icon("dart") + " " + (i + 1) + "</div>")).join("")}</div>
+ <div class="buttons">${btn("undo", t("Rückgängig", "Undo"), "undo") + btn("hit:M", t("Fehlwurf", "Miss"), "miss")}</div></section>
  <section class="finish"><div class="row"><h3>${icon("target")}Checkout</h3>${btn("routes", t("Alle Wege", "All routes"), "arrow")}</div>
- <div>${winner ? esc(winner.name) + t(" gewinnt!", " wins!") : route ? route.map(label).join(" → ") + (route.length > 3 - turn.length ? t(" · nächste Aufnahme", " · next visit") : "") : t("Noch ", "") + p.score + t(" Punkte bis 0", " points left") + (!p.open ? " · Double In" : "")}</div></section>
+ <div class="advice">${winner ? esc(winner.name) + t(" gewinnt!", " wins!") : route ? route.map((h) => "<b>" + label(h) + "</b>").join(" → ") + (route.length > 3 - turn.length ? t(" · nächste Runde", " · next visit") : "") : t("Noch ", "") + p.score + t(" Punkte bis 0", " points left") + (!p.open ? " · Double In" : "")}</div></section>
  <div class="foot">${btn("history", last ? t("Zuletzt", "Last") + " · " + last.turn.map((x) => label(x.h)).join("  ") + " = " + last.sum : t("Noch keine Würfe", "No darts yet"), "clock")}${btn("save", t("Speichern", "Save"))}</div>`;
+  $('[data-a="undo"]').disabled = !game.events.length;
+  $('[data-a="hit:M"]').disabled = !!winner;
+  $(".finish").classList.toggle("ready", !!route || !!winner);
+  if (!route) $('[data-a="routes"]').hidden = true;
+  $("#zoom [data-a=minus]").disabled = scale === 1;
+  $("#zoom [data-a=plus]").disabled = scale === 4;
   $(".current").parentNode.scrollLeft =
     $(".current").offsetLeft - $(".cards").offsetLeft;
 }
@@ -378,18 +384,69 @@ function showRoutes() {
 }
 function zoom(n) {
   scale = Math.max(1, Math.min(4, n));
+  canvas.style.touchAction = scale === 1 ? "none" : "manipulation";
   $("#disc").style.width = scale * 100 + "%";
   for (let key of ["Width", "Height"])
     $("#surface")[key === "Width" ? "scrollLeft" : "scrollTop"] =
       ($("#surface")["scroll" + key] - $("#surface")["client" + key]) / 2;
   render();
 }
-canvas.onclick = (e) => {
-  let b = canvas.getBoundingClientRect(),
-    x = ((e.clientX - b.left) / b.width - 0.5) * 409.6,
-    y = ((e.clientY - b.top) / b.height - 0.5) * 409.6;
-  throwDart({ h: hit(x, y), x, y });
+const lens = $("#lens");
+const glass = lens.querySelector("canvas");
+let pointer = null;
+function aim(e) {
+  const b = canvas.getBoundingClientRect();
+  const x = ((e.clientX - b.left) / b.width - 0.5) * 409.6;
+  const y = ((e.clientY - b.top) / b.height - 0.5) * 409.6;
+  const h = hit(x, y);
+  const valid = Math.hypot(x, y) <= 204.8;
+  const ctx = glass.getContext("2d");
+  ctx.clearRect(0, 0, 240, 240);
+  ctx.drawImage(
+    canvas,
+    2048 + x * 10 - 175,
+    2048 + y * 10 - 175,
+    350,
+    350,
+    0,
+    0,
+    240,
+    240,
+  );
+  lens.querySelector("output").textContent = valid
+    ? label(h) + " · " + points(h)
+    : t("Abbrechen", "Cancel");
+  lens.style.left = Math.max(66, Math.min(innerWidth - 66, e.clientX)) + "px";
+  lens.style.top = (e.clientY > 180 ? e.clientY - 172 : e.clientY + 48) + "px";
+  lens.hidden = false;
+  return valid ? { x, y, h } : null;
+}
+function stopAim() {
+  pointer = null;
+  lens.hidden = true;
+}
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || state.winner || pointer !== null)
+    return;
+  pointer = e.pointerId;
+  canvas.setPointerCapture(pointer);
+  aim(e);
 };
+canvas.onpointermove = (e) => {
+  if (pointer === e.pointerId) aim(e);
+};
+canvas.onpointerup = (e) => {
+  if (pointer !== e.pointerId) return;
+  const dart = aim(e);
+  stopAim();
+  if (dart) throwDart(dart);
+};
+canvas.onlostpointercapture = canvas.onpointercancel = stopAim;
+canvas.oncontextmenu = (e) => e.preventDefault();
+window.addEventListener("blur", stopAim);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") stopAim();
+});
 dialog.oncancel = () => {
   edit = -1;
   factor = "S";
@@ -505,6 +562,7 @@ document.onclick = (e) => {
       }
       break;
     case "undo":
+      $("#toast").textContent = "";
       game.events.pop();
       update();
       break;
@@ -512,7 +570,12 @@ document.onclick = (e) => {
       edit = i;
       factor = "S";
       modal(
-        t("Wurf ändern", "Edit dart"),
+        t("Wurf ändern", "Edit dart") +
+          " · " +
+          label(game.events[i].h) +
+          " (" +
+          points(game.events[i].h) +
+          ")",
         '<div id="edit">' + keypad() + "</div>",
       );
       break;

@@ -1,4 +1,4 @@
-const cache = "dartline-v1";
+const cache = "dartline-v2";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -15,4 +15,9 @@ self.oninstall = (e) =>
       ),
   );
 self.onfetch = (e) =>
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+  e.respondWith(
+    caches
+      .open(cache)
+      .then((c) => c.match(e.request))
+      .then((r) => r || fetch(e.request)),
+  );

@@ -10,3 +10,5 @@ Offlinefähige X01-Web-App ohne externe Laufzeitabhängigkeiten. Öffne index.ht
 - Einstellungen erlauben einen eigenen lokalen Wurfton. Vibration erfordert Browserunterstützung.
 
 Tests mit Node.js über `node test.cjs`. engine.js enthält Regeln und Auswertung, board.js Geometrie und Zeichnung, app.js die Oberfläche und Speicherung.
+
+Zum präzisen Zielen auf der unvergrößerten Scheibe gedrückt halten, das Fadenkreuz verschieben und loslassen. Außerhalb des äußeren Zahlenrings loslassen oder Esc drücken bricht die Eingabe ab. Bei aktivem Zoom bleibt das Verschieben der Scheibe per Touch möglich.

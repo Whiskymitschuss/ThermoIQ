@@ -649,3 +649,125 @@ input[type="checkbox"] {
     font-size: 0.77rem;
   }
 }
+
+#disc canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#lens {
+  position: fixed;
+  z-index: 10;
+  transform: translateX(-50%);
+  pointer-events: none;
+  width: 112px;
+  text-align: center;
+  filter: drop-shadow(0 4px 8px #000b);
+}
+#lens canvas {
+  background: var(--bg);
+  border: 3px solid var(--mint);
+  border-radius: 50%;
+}
+#lens::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112px;
+  background:
+    linear-gradient(white, white) center/2px 32px no-repeat,
+    linear-gradient(white, white) center/32px 2px no-repeat;
+  filter: drop-shadow(0 0 2px black);
+}
+#lens output {
+  display: inline-block;
+  background: var(--mint);
+  color: #08151a;
+  font: bold 16px Arial;
+  border-radius: 9px;
+  padding: 5px 10px;
+  margin-top: 3px;
+}
+button:disabled {
+  opacity: 0.46;
+  pointer-events: none;
+}
+.slots .filled {
+  font-size: 1.04rem;
+  padding: 0;
+  white-space: nowrap;
+}
+.advice b {
+  color: var(--mint);
+  font-size: 1.1em;
+}
+.finish button {
+  gap: 2px;
+  min-height: 32px;
+}
+@media (max-width: 780px) {
+  .cards {
+    order: -2;
+  }
+  .finish {
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    gap: 6px;
+    min-height: 42px;
+  }
+  .finish h3 {
+    display: none;
+  }
+  .finish .row {
+    order: 1;
+    flex-shrink: 0;
+  }
+  .finish .advice {
+    margin: 0;
+    font-size: 0.86rem;
+  }
+  .slots .filled {
+    font-size: 0.89rem;
+  }
+
+  #surface {
+    width: min(97%, max(238px, calc(100svh - 560px)), 445px);
+  }
+  .layout {
+    gap: 7px;
+  }
+  .visit {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 780px) and (max-height: 805px) {
+  .bar {
+    height: 48px;
+  }
+  .heading {
+    padding: 5px 0;
+  }
+  .score {
+    font-size: 2rem;
+    margin: 0;
+  }
+  article {
+    padding: 6px 9px;
+  }
+  .visit .row {
+    margin-bottom: 3px;
+  }
+  .visit .row h3,
+  .visit .row .accent {
+    font-size: 0.92rem;
+  }
+  .slots {
+    margin: 0 0 7px;
+  }
+  #surface {
+    width: min(97%, max(220px, calc(100svh - 514px)));
+  }
+}
