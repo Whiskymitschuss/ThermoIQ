@@ -63,3 +63,28 @@ const career = careerFor(
 assert.equal(career("a").Darts, 2);
 assert.equal(career("A")["Ø / 3"], 120);
 console.log("Career OK");
+
+// A finish opportunity is known before the dart lands, even on a miss.
+const opener = play(40, "M D20", { in: true });
+assert.equal(opener.winner.attempts, 2);
+assert.equal(opener.winner.hits, 1);
+assert.equal(
+  play(21, "D5", { in: true, out: "Single" }).players[0].attempts,
+  0,
+);
+assert.equal(play(60, "M T20", { out: "Master" }).winner.attempts, 2);
+assert.equal(play(40, "M S20 D10").winner.attempts, 3);
+const lateBust = play(40, "M M M M M M M M M T20", { names: ["A"] });
+assert.equal(lateBust.players[0].first, 0);
+const setWin = play(40, "D20 M M M D20", { sets: 2 });
+assert.deepEqual(
+  setWin.players.map((p) => p.matchWon),
+  [true, false],
+);
+assert.deepEqual(
+  play(40, "D20", { legs: 2 }).players.map((p) => p.matchWon),
+  [null, null],
+);
+assert.equal(play(40, "D20", { names: ["A"] }).winner.matchWon, null);
+assert.equal(play(40, "D20 M M M D20", { sets: 2 }).winner.wins, 2);
+console.log("Hit, checkout and win rate inputs OK");

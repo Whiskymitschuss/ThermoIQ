@@ -1,4 +1,4 @@
-const cache = "dartline-v3";
+const cache = "dartline-v4";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -9,6 +9,11 @@ self.oninstall = (e) =>
           "index.html",
           "style.css",
           "app.js",
+          "match.css",
+          "match.js",
+          "sounds.js",
+          "fireworks.js",
+          "trophy.svg",
           "club.js",
           "club.css",
           "dart.svg",

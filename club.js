@@ -33,12 +33,15 @@ function remember() {
 function archive() {
   if (game.events.length) club.matches[game.id] = state.players;
 }
-function career(name) {
-  const rows = Object.entries(club.matches)
+function profileRows(name) {
+  return Object.entries(club.matches)
     .filter(([id]) => id !== game.id)
     .flatMap(([, ps]) => ps)
     .concat(state.players)
     .filter((p) => key(p.name) === key(name));
+}
+function career(name) {
+  const rows = profileRows(name);
   const sum = (k) => rows.reduce((n, p) => n + p[k], 0);
   const best = rows.map((p) => p.best).filter(Boolean);
   return {
@@ -63,6 +66,7 @@ function avatar(name) {
   );
 }
 function switchScreen(value) {
+  clearNotice();
   home = value;
   document.body.classList.remove("focus");
   if (document.fullscreenElement) document.exitFullscreen();
@@ -74,6 +78,7 @@ function lobby() {
   $("#lobby").hidden = !home;
   $("main").hidden = home;
   if (!home) return;
+  const winner = state.winner;
   const resume = game.events.length && !state.winner;
   const shots = state.players
     .map((p) => esc(p.name) + " <b>" + p.score + "</b>")
@@ -82,10 +87,10 @@ function lobby() {
  <section class="banner">
  <div class="art"><canvas width="1400" height="1400"></canvas><img alt="" src="dart.svg"></div>
  <div class="intro">
- <div class="kicker"><u></u>${resume ? t("Spiel läuft", "In progress") : t("Bereit für den Anwurf", "Ready to throw")}</div>
+ <div class="kicker"><u></u>${winner ? t("Letztes Match", "Last match") : resume ? t("Spiel läuft", "In progress") : t("Bereit für den Anwurf", "Ready to throw")}</div>
  <h1>GAME <span>ON.</span></h1>
- <div class="rules">${resume ? shots : c.start + " <em>/</em> " + (c.in ? "Double" : "Single") + " In <em>/</em> " + c.out + " Out"}</div>
- <div class="ctas">${resume ? btn("play", t("Fortsetzen", "Resume"), "go", "primary") + btn("new", t("Neues Spiel", "New game"), "plus") : btn("new", t("Neues Spiel", "New game"), "plus", "primary") + btn("train", "Training", "target")}</div></div></section>
+ <div class="rules">${winner ? esc(winner.name) + t(" gewinnt", " wins") + " · " + state.history.at(-1).sum + " Finish" : resume ? shots : c.start + " <em>/</em> " + (c.in ? "Double" : "Single") + " In <em>/</em> " + c.out + " Out"}</div>
+ <div class="ctas">${winner ? btn("new", t("Neues Spiel", "New game"), "plus", "primary") + btn("result", t("Ergebnis", "Result"), "cup") : resume ? btn("play", t("Fortsetzen", "Resume"), "go", "primary") + btn("new", t("Neues Spiel", "New game"), "plus") : btn("new", t("Neues Spiel", "New game"), "plus", "primary") + btn("train", "Training", "target")}</div></div></section>
  <div class="row roster"><h2>${t("Spielerprofile", "Player profiles")}</h2>${btn("profile", t("Profil erstellen", "Add profile"), "plus")}</div>
  <div class="people">${club.people
    .map(
@@ -120,7 +125,7 @@ function profile(i) {
  <label>${t("Bild wählen", "Choose photo")}<input hidden type="file" id="photo" accept="image/*"></label></div>
  <input id="nickname" maxlength="18" placeholder="Name" value="${esc(p.name)}">
  <div id="colors">${palette.map((color) => `<input type="radio" name="color" aria-label="${color}" value="${color}" style="--dot:${color}" ${color === p.color ? "checked" : ""}>`).join("")}</div>
- ${p.name ? "<h3>" + t("Karriere", "Career") + '</h3><div class="numbers career">' + figures(p.name, 6) + "</div>" : ""}
+ ${p.name ? "<h3>" + t("Karriere", "Career") + '</h3><div class="numbers career">' + figures(p.name, 6) + "</div>" + careerRates(p.name) : ""}
  <p id="error" role="alert"></p>
  <div class="buttons">${btn("storeProfile:" + i, t("Speichern", "Save"), "check", "primary")}</div>`,
   );

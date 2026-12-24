@@ -24,3 +24,18 @@ Auf Home lassen sich Profile anlegen und durch Antippen ändern. Beim Spielstart
 Fotos werden lokal auf 160 × 160 Pixel zugeschnitten. Profile, Spielstände und Statistiken bleiben im Browserspeicher dieses Geräts. Das Vollbildsymbol öffnet auf unterstützten Geräten den Browser-Vollbildmodus, andernfalls wird die Navigation ausgeblendet. Erneut antippen zum Verlassen.
 
 Manrope und Barlow Condensed sind lokal eingebunden. Die OFL-Lizenzen liegen in fonts/.
+
+## Matchende und Quoten
+
+![Sieg mit Feuerwerk](docs/victory.png)
+
+Nach dem letzten Dart erscheinen der Siegername, das Ergebnis und die letzte Aufnahme. **Revanche** startet ein neues Match mit derselben Besetzung und denselben Regeln. **Schließen** führt zur vorherigen Ansicht. Auf dem Spielbildschirm kannst du den letzten Wurf rückgängig machen oder die Siegesansicht über **Ergebnis** erneut öffnen.
+
+Unter **Einstellungen** lässt sich das Feuerwerk abschalten. Die Einstellung „Bewegung reduzieren“ des Geräts hat Vorrang. Unter **Sound** kannst du eigene Audiodateien für Wurf, Bust, 180, Leg/Satz und Matchsieg auswählen, vorhören und entfernen. Die Dateien werden im Browser gespeichert. Erlaubt sind bis zu 1 MB pro Ton, begrenzt durch den verfügbaren Browserspeicher. Ist für ein Ereignis kein Ton hinterlegt, verwendet die App den eigenen Wurfton. Ohne eigene Dateien bleibt das Spiel stumm.
+
+- **Trefferquote** zählt Treffer auf Punktefeldern im Verhältnis zu allen Würfen, auch bei Bust oder vor Double In.
+- **Checkout** zählt gewonnene Legs im Verhältnis zu den Würfen, vor denen ein regelkonformes Finish mit einem Dart möglich war.
+- **Leg-Siege** beziehen sich auf abgeschlossene Legs des aktuellen Matches.
+- **Siegquote** im Profil bezieht sich auf abgeschlossene Mehrspieler-Matches mit gespeichertem Sieger. Training, abgebrochene Spiele und frühere Archivdaten ohne Siegerangabe bleiben außen vor.
+
+Ein Strich bedeutet, dass es bisher keine Gelegenheit für die jeweilige Quote gab.

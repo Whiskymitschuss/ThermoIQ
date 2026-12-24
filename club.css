@@ -727,7 +727,7 @@ dialog input[type="checkbox"]:checked:before {
   filter: drop-shadow(3px 6px 3px #000b);
   pointer-events: none;
 }
-#pins img:last-child {
+#pins img:last-of-type {
   animation: land 0.15s ease-out;
 }
 @keyframes land {

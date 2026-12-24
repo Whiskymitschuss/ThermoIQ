@@ -32,6 +32,18 @@ function routes(n, k, out, open) {
       Number(mult(b.at(-1)) === 2) - Number(mult(a.at(-1)) === 2),
   );
 }
+// Opportunities are counted before throwing, independent of the hit.
+function canFinish(p, out) {
+  return (
+    p.score <= 60 &&
+    fields.some(
+      (h) => points(h) === p.score && (p.open || mult(h) === 2) && ends(h, out),
+    )
+  );
+}
+function rate(part, total) {
+  return total ? Math.round((part * 1000) / total) / 10 + "%" : "—";
+}
 function replay(c, events) {
   let players = c.names.map((name) => ({
     name,
@@ -43,6 +55,8 @@ function replay(c, events) {
     fcount: 0,
     wins: 0,
     attempts: 0,
+    hits: 0,
+    matchWon: null,
     high: 0,
     best: 0,
     a: 0,
@@ -72,14 +86,14 @@ function replay(c, events) {
       base = p.score;
       wasOpen = p.open;
     }
+    if (canFinish(p, c.out)) p.attempts++;
+    if (h !== "M") p.hits++;
     if (mult(h) === 2) p.open = true;
     let value = p.open ? points(h) : 0,
       rest = p.score - value;
     let win = rest === 0 && ends(h, c.out) && value > 0;
     let bust =
       rest < 0 || (rest === 1 && c.out !== "Single") || (rest === 0 && !win);
-    if (p.open && fields.some((x) => points(x) === p.score && ends(x, c.out)))
-      p.attempts++;
     turn.push({ ...e, i, value });
     p.count++;
     p.darts++;
@@ -104,10 +118,13 @@ function replay(c, events) {
         done,
       });
       p.total += sum;
-      p.first += turn
-        .slice(0, Math.max(0, 9 - p.count + turn.length))
-        .reduce((s, t) => s + t.value, 0);
-      if (bust) p.first -= turn.reduce((s, t) => s + t.value, 0) - sum;
+      // A late bust can only cancel points from the same visit.
+      let firstCount = Math.max(0, 9 - p.count + turn.length);
+      if (!bust || !c.bust) {
+        p.first += turn
+          .slice(0, Math.min(firstCount, turn.length - Number(bust)))
+          .reduce((s, t) => s + t.value, 0);
+      }
       if (done) {
         if (sum >= 100) p.a++;
         if (sum >= 140) p.b++;
@@ -131,6 +148,9 @@ function replay(c, events) {
         turn = [];
       }
     }
+  }
+  if (winner && players.length > 1) {
+    for (const player of players) player.matchWon = player === winner;
   }
   return { players, leg, set, index, turn, history, winner };
 }

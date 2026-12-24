@@ -1,4 +1,5 @@
 const icons = {
+  repeat: "M4 10V4m0 6h6M4 10a8 8 0 1 1 2 8",
   go: "M6 3l14 9-14 9Z",
   check: "M4 13l5 5L21 6",
   home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
@@ -59,11 +60,12 @@ const t = (de, en) => (prefs.en ? en : de),
 const dialog = $("dialog"),
   avg = (s, n) => (s / (n || 1)).toFixed(1);
 function notice(msg) {
-  clearTimeout(timer);
+  clearNotice();
   $("#toast").textContent = msg;
   timer = setTimeout(() => ($("#toast").textContent = ""), 2900);
 }
 function modal(title, html) {
+  stopPreview();
   dialog.innerHTML =
     '<div class="row"><h2>' +
     title +
@@ -129,6 +131,8 @@ function render() {
     "×</small>" +
     btn("plus", "", "plus") +
     btn("reset", "", "expand");
+  if (winner) turn = last.turn;
+  $("#pad").inert = !!winner;
   $("#pins").innerHTML = turn.map(pin).join("");
   paths = routes(p.score, 3, c.out, p.open);
   let route = paths[0],
@@ -141,17 +145,18 @@ function render() {
       ) => `<article class="${j === index ? "current" : ""}" style="--color:${person(x.name).color}">
  <div class="row"><strong>${avatar(x.name)}<span>${esc(x.name)}</span></strong>${j === index ? '<small class="live">● ' + (winner ? t("Sieg", "Win") : t("Am Zug", "Up")) + "</small>" : ""}</div>
  <div class="score">${x.score}</div>
+ <div class="remaining" style="transform:scaleX(${x.score / c.start})"></div>
  <div class="row"><span>Legs <b>${x.legs}</b>　Sets <b>${x.sets}</b></span><span>Ø <b>${avg(x.total * 3, x.darts)}</b></span></div></article>`,
     )
     .join("")}</div>
- <section class="visit"><div class="row"><h3>${icon("dart")}${t("Aufnahme", "Visit")} ${history.filter((x) => x.leg === leg && x.index === index && x.done).length + 1}</h3><span>${t("Summe", "Total")} <b class="accent">${sum}</b></span></div>
- <div class="slots">${[0, 1, 2].map((i) => (turn[i] ? btn("edit:" + turn[i].i, label(turn[i].h) + " · " + turn[i].value, "", "filled") : '<div class="' + (turn.length === i ? "next" : "") + '">' + icon("dart") + " " + (i + 1) + "</div>")).join("")}</div>
- <div class="buttons">${btn("undo", t("Rückgängig", "Undo"), "undo") + btn("hit:M", t("Fehlwurf", "Miss"), "miss")}</div></section>
+ <section class="visit"><div class="row"><h3>${icon("dart")}${winner ? "Finish" : t("Aufnahme", "Visit") + " " + (history.filter((x) => x.leg === leg && x.index === index && x.done).length + 1)}</h3><span>${t("Summe", "Total")} <b class="accent">${sum}</b></span></div>
+ <div class="slots">${[0, 1, 2].map((i) => (turn[i] ? btn("edit:" + turn[i].i, label(turn[i].h) + " · " + turn[i].value, "", "filled") : '<div class="' + (!winner && turn.length === i ? "next" : "") + '">' + icon("dart") + " " + (i + 1) + "</div>")).join("")}</div>
+ <div class="buttons">${btn("undo", t("Rückgängig", "Undo"), "undo") + (winner ? btn("result", t("Ergebnis", "Result"), "cup", "primary") : btn("hit:M", t("Fehlwurf", "Miss"), "miss"))}</div></section>
  <section class="finish"><div class="row"><h3>${icon("target")}Checkout</h3>${btn("routes", t("Alle Wege", "All routes"), "arrow")}</div>
  <div class="advice">${winner ? esc(winner.name) + t(" gewinnt!", " wins!") : route ? route.map((h) => "<b>" + label(h) + "</b>").join(" → ") + (route.length > 3 - turn.length ? t(" · nächste Runde", " · next visit") : "") : t("Noch ", "") + p.score + t(" Punkte bis 0", " points left") + (!p.open ? " · Double In" : "")}</div></section>
  <div class="foot">${btn("history", last ? t("Zuletzt", "Last") + " · " + last.turn.map((x) => label(x.h)).join("  ") + " = " + last.sum : t("Noch keine Würfe", "No darts yet"), "clock")}${btn("save", t("Speichern", "Save"))}</div>`;
   $('[data-a="undo"]').disabled = !game.events.length;
-  $('[data-a="hit:M"]').disabled = !!winner;
+
   $(".finish").classList.toggle("ready", !!route || !!winner);
   if (!route) $('[data-a="routes"]').hidden = true;
   $("#zoom [data-a=minus]").disabled = scale === 1;
@@ -188,6 +193,8 @@ function update() {
   render();
 }
 function throwDart(e) {
+  const previous = state,
+    correcting = edit >= 0;
   if (edit >= 0) {
     let copy = game.events.slice();
     copy[edit] = e;
@@ -218,35 +225,14 @@ function throwDart(e) {
   factor = "S";
   $("#pad").innerHTML = keypad();
   update();
-  let v = state.history.at(-1);
-  if (v.done)
-    notice(
-      escName(v.index) +
-        " · " +
-        (v.bust
-          ? "Bust!"
-          : v.sum +
-            (v.win ? " 🏆" : "") +
-            " · " +
-            state.players[state.index].name),
-    );
-  if (prefs.vibrate) navigator.vibrate?.(40);
-  if (prefs.sound && read("sound"))
-    new Audio(read("sound")).play().catch(() => {});
-  if (state.winner) stats();
-  else if (!home) {
-    const score = $(".current .score");
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      score.animate(
-        [
-          { opacity: 0.55, transform: "translateY(4px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 190 },
-      );
+  if (correcting) {
+    clearNotice();
+    if (state.winner) showResult();
+    else notice(t("Wurf korrigiert", "Dart corrected"));
+    return;
   }
+  feedback(state.history.at(-1), previous);
 }
-const escName = (i) => c.names[i];
 function historyView() {
   modal(
     t("Verlauf", "History"),
@@ -263,32 +249,39 @@ function historyView() {
 function stats() {
   modal(
     state.winner
-      ? "🏆 " + esc(state.winner.name)
+      ? t("Matchstatistik", "Match stats")
       : t("Statistik", "Statistics"),
-    state.players
-      .map(
-        (p) =>
-          `<h3>${esc(p.name)}</h3><div class="metrics">${Object.entries({
-            Darts: p.darts,
-            "Ø / 3": avg(p.total * 3, p.darts),
-            "Ø / Dart": avg(p.total, p.darts),
-            "First 9": avg(p.first * 3, p.fcount),
-            Checkout: avg(100 * p.wins, p.attempts) + "%",
-            Legs: p.wins,
-            "100+": p.a,
-            "140+": p.b,
-            180: p.d,
-            "High Finish": p.high,
-            "Best Leg": p.best || "—",
-          })
-            .map(([k, v]) => "<div>" + k + "<h3>" + v + "</h3></div>")
-            .join("")}</div>`,
-      )
-      .join("") +
+    (state.winner
+      ? '<div class="linkResult">' +
+        btn("result", t("Ergebnis", "Result"), "cup") +
+        "</div>"
+      : "") +
+      state.players
+        .map(
+          (p) =>
+            `<h3 class="statsName">${avatar(p.name)}${esc(p.name)}</h3>${matchRates(p)}<div class="metrics">${Object.entries(
+              {
+                Darts: p.darts,
+                "Ø / 3": avg(p.total * 3, p.darts),
+                "Ø / Dart": avg(p.total, p.darts),
+                "First 9": avg(p.first * 3, p.fcount),
+                Sets: p.sets,
+                Legs: p.wins,
+                "100+": p.a,
+                "140+": p.b,
+                180: p.d,
+                "High Finish": p.high,
+                "Best Leg": p.best || "—",
+              },
+            )
+              .map(([k, v]) => "<div>" + k + "<h3>" + v + "</h3></div>")
+              .join("")}</div>`,
+        )
+        .join("") +
       "<p>" +
       t(
-        "Checkout zählt Würfe mit möglichem Ein-Dart-Finish.",
-        "Checkout counts darts with a possible one-dart finish.",
+        "Treffer zählen alle Würfe im Punktebereich. Die Checkout-Quote zeigt gewonnene Legs pro möglichem Ein-Dart-Finish.",
+        "Hits include all darts in a scoring field. Checkout is legs won per possible one-dart finish.",
       ) +
       '</p><div class="buttons">' +
       btn("csv", "CSV") +
@@ -411,10 +404,11 @@ function settings() {
  <label>Language<select id="lang"><option>Deutsch</option><option ${prefs.en ? "selected" : ""}>English</option></select></label>
  <label>Design<select id="theme">${["Dark", "Purple / Blue", "Pub", "Neon"].map((x, i) => "<option " + (prefs.theme === i ? "selected" : "") + ">" + x + "</option>").join("")}</select></label>
  <label>${t("Schriftgröße", "Font size")}<input type="range" min="14" max="21" id="size" value="${prefs.size}"></label>
- ${check("alt", t("Neon-Scheibe", "Neon board"), prefs) + check("vibrate", "Vibration", prefs) + check("sound", "Sound", prefs)}
- <label>${t("Eigener Wurfton (bis 1 MB)", "Throw audio (up to 1 MB)")}<input id="file" type="file" accept="audio/*"></label>
+ ${check("alt", t("Neon-Scheibe", "Neon board"), prefs) + check("vibrate", "Vibration", prefs) + check("fireworks", t("Feuerwerk", "Fireworks"), { fireworks: prefs.fireworks !== false }) + check("sound", "Sound", prefs)}
+ <div id="audioPanel"></div>
  <div class="buttons">${btn("new", t("Spieler & Regeln", "Players & rules")) + btn("apply", "OK", "", "primary")}</div>`,
   );
+  setupSounds();
 }
 function showRoutes() {
   let p = state.players[state.index];
@@ -505,6 +499,7 @@ window.addEventListener("blur", stopAim);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") stopAim();
 });
+dialog.onclose = stopPreview;
 dialog.oncancel = () => {
   edit = -1;
   factor = "S";
@@ -514,18 +509,32 @@ document.onclick = (e) => {
   if (!action) return;
   let [a, v] = action.split(":"),
     i = +v;
-  if ($("#names"))
+  if (dialog.open && $("#names"))
     draft.names = Array.from(
       document.querySelectorAll("#names input"),
       (el, j) => el.value.trim() || "P" + (j + 1),
     );
   switch (a) {
+    case "result":
+      showResult();
+      break;
+    case "rematch":
+      rematch();
+      break;
+    case "dismiss":
+      resultDialog.close();
+      break;
+    case "resultStats":
+      resultDialog.close();
+      stats();
+      break;
     case "close":
       edit = -1;
       factor = "S";
       dialog.close();
       break;
     case "home":
+      resultDialog.close();
       switchScreen(true);
       break;
     case "play":
@@ -632,6 +641,7 @@ document.onclick = (e) => {
         );
         return;
       }
+      clearNotice();
       archive();
       game = { c: draft, events: [] };
       remember();
@@ -645,6 +655,7 @@ document.onclick = (e) => {
       notice(t("Gespeichert", "Saved"));
       break;
     case "load":
+      clearNotice();
       archive();
       game = read("saved");
       remember();
@@ -652,24 +663,21 @@ document.onclick = (e) => {
       window.scrollTo(0, 0);
       dialog.close();
       update();
+      if (state.winner) showResult();
       break;
     case "prefs":
       settings();
       break;
     case "apply": {
-      let file = $("#file").files[0];
-      if (file) {
-        if (file.size > 1000000) return alert("Max. 1 MB");
-        let reader = new FileReader();
-        reader.onload = () => store("sound", reader.result);
-        reader.readAsDataURL(file);
-      }
+      if (!saveSounds()) return;
       prefs = {
         en: !!$("#lang").selectedIndex,
         theme: $("#theme").selectedIndex,
         size: $("#size").value,
+        volume: Number($("#volume").value),
       };
-      for (let k of ["alt", "vibrate", "sound"]) prefs[k] = $("#" + k).checked;
+      for (let k of ["alt", "vibrate", "sound", "fireworks"])
+        prefs[k] = $("#" + k).checked;
       store("prefs", prefs);
       dialog.close();
       drawBoard(prefs.alt);
@@ -691,13 +699,14 @@ document.onclick = (e) => {
           ),
         )
       ) {
+        clearNotice();
         game.events = [];
         dialog.close();
         update();
       }
       break;
     case "undo":
-      $("#toast").textContent = "";
+      clearNotice();
       game.events.pop();
       update();
       break;
@@ -764,6 +773,7 @@ document.onclick = (e) => {
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement) document.body.classList.remove("focus");
 });
+loadSounds();
 remember();
 drawBoard(prefs.alt);
 render();

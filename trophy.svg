@@ -1,0 +1,51 @@
+<svg viewBox="0 0 300 208" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#b55b0b"/><stop offset=".09" stop-color="#ffcd55"/><stop offset=".2" stop-color="#fff6ad"/><stop offset=".36" stop-color="#ffc84b"/><stop offset=".63" stop-color="#dd790f"/><stop offset=".78" stop-color="#f6af27"/><stop offset=".93" stop-color="#ffed86"/><stop offset="1" stop-color="#9b4900"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".15" y2="1">
+      <stop stop-color="#fffde1"/><stop offset=".26" stop-color="#ffeb87"/><stop offset=".6" stop-color="#ffa623"/><stop offset="1" stop-color="#b15609"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2=".4" y2="1">
+      <stop stop-color="#5a2200"/><stop offset=".4" stop-color="#a54101"/><stop offset="1" stop-color="#ffcf4d"/>
+    </linearGradient>
+    <linearGradient id="base"><stop stop-color="#0d131b"/><stop offset=".17" stop-color="#455461"/><stop offset=".72" stop-color="#081116"/><stop offset="1" stop-color="#263847"/></linearGradient>
+    <g id="handle" fill="none" stroke-linejoin="round">
+      <path d="M92 44H60c4 41 22 58 54 62" stroke="url(#shadow)" stroke-width="16"/>
+      <path d="M92 41H58c3 40 22 58 54 62" stroke="url(#gold)" stroke-width="11"/>
+      <path d="M92 36H58Q52 36 53 43Q58 98 110 107" stroke="#fff4b1" stroke-width="2"/>
+    </g>
+    <path id="star" d="M0-22 6-7 23-6 10 5 14 21 0 12-14 21-10 5-23-6-6-7Z"/>
+    <path id="leaf" d="M0 0Q-25-3-29-21Q-9-17 0 0M0 0Q-7-19 6-32Q10-13 0 0"/>
+    <g id="branch" fill="url(#rim)">
+      <path d="M80 179Q15 148 24 83Q19 151 80 176Z"/>
+      <use href="#leaf" transform="translate(72 174)rotate(-22)scale(.95)"/>
+      <use href="#leaf" transform="translate(52 159)rotate(-7)scale(.86)"/>
+      <use href="#leaf" transform="translate(37 142)rotate(10)scale(.76)"/>
+      <use href="#leaf" transform="translate(28 122)rotate(19)scale(.68)"/>
+      <use href="#leaf" transform="translate(24 103)rotate(28)scale(.57)"/>
+      <path d="M24 89Q17 71 30 59Q31 75 24 89"/>
+    </g>
+  </defs>
+  <use href="#branch"/><use href="#branch" transform="translate(300 0)scale(-1 1)"/>
+  <use href="#handle"/><use href="#handle" transform="translate(300 0)scale(-1 1)"/>
+  <path d="M108 160H192L198 188H102Z" fill="url(#base)" stroke="#ffcf5870"/>
+  <rect x="122" y="167" width="56" height="14" rx="2" fill="url(#gold)"/>
+  <path d="M144 170h4l-3 8h-4zm6 0h4l-3 8h-4zm6 0h4l-3 8h-4z" fill="#613000"/>
+  <rect x="96" y="187" width="108" height="8" rx="3" fill="url(#gold)"/>
+  <path d="M132 118Q149 145 116 155H184Q152 145 168 118Z" fill="url(#gold)"/>
+  <rect x="107" y="153" width="86" height="9" rx="4" fill="url(#gold)" stroke="#ffe283"/>
+  <rect x="130" y="125" width="40" height="8" rx="4" fill="url(#gold)" stroke="#c77c17"/>
+  <path d="M86 28C87 87 107 125 150 125S213 87 214 28Z" fill="url(#gold)"/>
+  <path d="M86 29C88 110 124 125 150 125Q105 111 97 29Z" fill="#8d4006" opacity=".4"/>
+  <path d="M88 34L207 33Q191 83 105 93Q92 75 88 34" fill="#fffda9" opacity=".24"/>
+  <path d="M87 31H213L212 42Q142 37 88 41Z" fill="#9d480a" opacity=".62"/>
+  <rect x="79" y="20" width="142" height="15" rx="7" fill="url(#gold)" stroke="#fff4a8"/>
+  <path d="M85 22H215" stroke="#fffbd7" stroke-width="2"/>
+  <g transform="translate(150 75)">
+    <circle r="30" fill="url(#shadow)" stroke="#fff5aa" stroke-width="2"/>
+    <circle r="26" fill="#a94b00" stroke="#6b2e00"/>
+    <use href="#star" fill="url(#rim)" stroke="#ffe685" stroke-linejoin="round"/>
+  </g>
+  <path fill="#fffef0" d="M101 0L104 19 123 22 104 25 101 44 98 25 79 22 98 19ZM201 65L203 78 216 80 203 82 201 95 199 82 186 80 199 78Z"/>
+</svg>

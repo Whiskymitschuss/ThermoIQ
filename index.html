@@ -6,6 +6,7 @@
     <title>Dartline • Darts</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="club.css" />
+    <link rel="stylesheet" href="match.css" />
   </head>
   <body>
     <header>
@@ -40,10 +41,14 @@
       <canvas width="240" height="240"></canvas><output></output>
     </div>
     <dialog></dialog>
-    <div id="toast"></div>
+    <dialog id="victory" aria-labelledby="winnerTitle"></dialog>
+    <div id="toast" role="status"></div>
     <script src="engine.js"></script>
     <script src="board.js"></script>
     <script src="club.js"></script>
+    <script src="fireworks.js"></script>
+    <script src="match.js"></script>
+    <script src="sounds.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
