@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Dartline • Darts</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="club.css" />
   </head>
   <body>
     <header>
       <div class="bar">
-        <strong id="logo"></strong>
+        <button id="logo" data-a="home"></button>
         <nav></nav>
         <div id="actions"></div>
       </div>
     </header>
-    <main>
+    <div id="lobby"></div>
+    <main hidden>
       <div class="row heading">
         <div id="mode"></div>
         <div id="format"></div>
@@ -41,6 +43,7 @@
     <div id="toast"></div>
     <script src="engine.js"></script>
     <script src="board.js"></script>
+    <script src="club.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

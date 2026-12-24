@@ -1,4 +1,8 @@
 const icons = {
+  go: "M6 3l14 9-14 9Z",
+  check: "M4 13l5 5L21 6",
+  home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
+  user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
   target:
     "M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12L22 2M17 7V3L20 1V4H23L21 7Z",
   chart: "M5 20V11M12 20V4M19 20V8",
@@ -79,14 +83,21 @@ function render() {
   document.documentElement.lang = prefs.en ? "en" : "de";
   document.body.dataset.theme = prefs.theme;
   document.documentElement.style.fontSize = prefs.size + "px";
-  $("#logo").innerHTML = icon("target") + "Dart<span>line</span>";
+  $("#logo").innerHTML = icon("target") + "DART<span>LINE</span>";
   $("nav").innerHTML =
-    btn("play", t("Spiel", "Game"), "target", "selected") +
+    btn("home", "Home", "home", home ? "selected" : "") +
+    btn("play", t("Spiel", "Game"), "target", home ? "" : "selected") +
     btn("history", t("Verlauf", "History"), "clock") +
     btn("stats", t("Statistik", "Stats"), "chart");
   $("#actions").innerHTML =
-    btn("prefs", "", "gear") +
-    btn("new", t("Neues Spiel", "New game"), "plus", "primary");
+    (home
+      ? btn("profiles", t("Profile", "Profiles"), "user")
+      : btn("full", "", "expand")) + btn("prefs", "", "gear");
+  $("#actions [data-a=prefs]").ariaLabel = t("Einstellungen", "Settings");
+  if (!home)
+    $("#actions [data-a=full]").ariaLabel = t("Vollbild", "Fullscreen");
+  lobby();
+  if (home) return;
   $("#mode").innerHTML =
     "<b>" +
     c.start +
@@ -127,8 +138,8 @@ function render() {
       (
         x,
         j,
-      ) => `<article class="${j === index ? "current" : ""}" style="--color:${j % 2 ? "#b298ff" : "var(--mint)"}">
- <div class="row"><strong><i>${esc(Array.from(x.name)[0])}</i>${esc(x.name)}</strong>${j === index ? '<small class="live">● ' + (winner ? t("Sieg", "Win") : t("Am Zug", "Up")) + "</small>" : ""}</div>
+      ) => `<article class="${j === index ? "current" : ""}" style="--color:${person(x.name).color}">
+ <div class="row"><strong>${avatar(x.name)}<span>${esc(x.name)}</span></strong>${j === index ? '<small class="live">● ' + (winner ? t("Sieg", "Win") : t("Am Zug", "Up")) + "</small>" : ""}</div>
  <div class="score">${x.score}</div>
  <div class="row"><span>Legs <b>${x.legs}</b>　Sets <b>${x.sets}</b></span><span>Ø <b>${avg(x.total * 3, x.darts)}</b></span></div></article>`,
     )
@@ -223,6 +234,17 @@ function throwDart(e) {
   if (prefs.sound && read("sound"))
     new Audio(read("sound")).play().catch(() => {});
   if (state.winner) stats();
+  else if (!home) {
+    const score = $(".current .score");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      score.animate(
+        [
+          { opacity: 0.55, transform: "translateY(4px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 190 },
+      );
+  }
 }
 const escName = (i) => c.names[i];
 function historyView() {
@@ -326,23 +348,59 @@ function setup() {
   modal(
     t("Neues Spiel", "New game"),
     `
- <div class="buttons">${[301, 501, 701].map((n) => btn("start:" + n, n)).join("")}${btn("solo", "Training")}</div>
- <label>${t("Startpunkte", "Start")}<input id="start" type="number" min="2" max="9999" value="${draft.start}"></label>
+ <div class="buttons presets">${[301, 501, 701].map((n) => btn("start:" + n, n)).join("")}${btn("solo", "Training")}</div>
+ <details class="rulesPanel"><summary id="summary"></summary> <label>${t("Startpunkte", "Start")}<input id="start" type="number" min="2" max="9999" value="${draft.start}"></label>
  ${check("in", "Double In", draft)}
  <label>Out<select id="out">${["Single", "Double", "Master"].map((o) => "<option " + (draft.out === o ? "selected" : "") + ">" + o + "</option>").join("")}</select></label>
  ${check("bust", t("Bust setzt Aufnahme zurück", "Bust resets entire visit"), draft)}
  ${["legs", "sets"].map((k) => "<label>" + k.toUpperCase() + " · " + t("zum Sieg", "to win") + '<input type="number" min="1" max="99" id="' + k + '" value="' + draft[k] + '"></label>').join("")}
- <h3>${t("Spieler", "Players")}</h3><div id="names"></div>
+ </details><h3>${t("Spieler", "Players")}</h3><div id="pick"></div><datalist id="roster">${club.people.map((p) => '<option value="' + esc(p.name) + '"></option>').join("")}</datalist><div id="names"></div><p id="duplicate"></p>
  <div class="buttons">${btn("add", t("Spieler", "Player"), "plus") + btn("begin", t("Starten", "Start"), "", "primary")}</div>
  ${read("saved") ? btn("load", t("Spielstand laden", "Resume saved game"), "clock") : ""}`,
   );
   names();
+  $(".rulesPanel").oninput = highlight;
+  highlight();
+}
+function highlight() {
+  $("#summary").textContent =
+    $("#start").value +
+    " · " +
+    ($("#in").checked ? "Double" : "Single") +
+    " In · " +
+    $("#out").value +
+    " Out · " +
+    $("#legs").value +
+    " L / " +
+    $("#sets").value +
+    " S";
+
+  document
+    .querySelectorAll('[data-a^="start:"]')
+    .forEach((el) =>
+      el.classList.toggle("primary", el.textContent === $("#start").value),
+    );
 }
 function names() {
+  $("#pick").innerHTML = club.people
+    .map(
+      ({ name }, i) =>
+        '<button data-a="pick:' +
+        i +
+        '" aria-pressed="' +
+        draft.names.some((n) => key(n) === key(name)) +
+        '">' +
+        avatar(name) +
+        esc(name) +
+        "</button>",
+    )
+    .join("");
+
+  $("#duplicate").textContent = "";
   $("#names").innerHTML = draft.names
     .map(
       (n, i) =>
-        `<div class="buttons"><input maxlength="18" value="${esc(n)}">${btn("up:" + i, "↑") + btn("del:" + i, "", "miss")}</div>`,
+        `<div class="buttons"><input list="roster" maxlength="18" value="${esc(n)}">${btn("up:" + i, "↑") + btn("del:" + i, "", "miss")}</div>`,
     )
     .join("");
 }
@@ -467,15 +525,71 @@ document.onclick = (e) => {
       factor = "S";
       dialog.close();
       break;
+    case "home":
+      switchScreen(true);
+      break;
+    case "play":
+      switchScreen(false);
+      break;
+    case "profiles":
+      modal(
+        t("Spielerprofile", "Player profiles"),
+        '<div class="listing">' +
+          club.people
+            .map(
+              ({ name }, i) =>
+                '<button data-a="profile:' +
+                i +
+                '">' +
+                avatar(name) +
+                esc(name) +
+                icon("arrow") +
+                "</button>",
+            )
+            .join("") +
+          btn(
+            "profile",
+            t("Profil erstellen", "Add profile"),
+            "plus",
+            "primary",
+          ) +
+          "</div>",
+      );
+      break;
+    case "profile":
+      profile(i);
+      break;
+    case "storeProfile":
+      saveProfile(i);
+      break;
+    case "train":
+      draft = structuredClone(c);
+      draft.names.length = 1;
+      setup();
+      break;
+    case "full":
+      if (document.body.classList.toggle("focus")) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else if (document.fullscreenElement) document.exitFullscreen();
+      break;
     case "new":
       draft = structuredClone(c);
       setup();
       break;
     case "start":
       $("#start").value = v;
+      highlight();
       break;
+    case "pick": {
+      const n = club.people[i].name;
+      const pos = draft.names.findIndex((x) => key(x) === key(n));
+      if (pos === -1) draft.names.push(n);
+      else draft.names.splice(pos, 1);
+      names();
+      break;
+    }
     case "solo":
-      draft.names.length = 1;
+      draft.names = [draft.names[0] || club.people[0].name];
       names();
       break;
     case "up":
@@ -491,9 +605,14 @@ document.onclick = (e) => {
       names();
       break;
     case "begin":
+      if (!draft.names.length) {
+        $("#duplicate").textContent = t("Spieler auswählen", "Select a player");
+        return;
+      }
       for (let k of ["legs", "sets", "start"]) {
         let el = $("#" + k);
         el.required = true;
+        if (!el.checkValidity()) $(".rulesPanel").open = true;
         if (!el.reportValidity()) return;
         draft[k] = +el.value;
       }
@@ -502,10 +621,22 @@ document.onclick = (e) => {
       draft.bust = $("#bust").checked;
       if (
         game.events.length &&
+        !state.winner &&
         !confirm(t("Aktuelles Spiel ersetzen?", "Replace current game?"))
       )
         return;
+      if (new Set(draft.names.map(key)).size !== draft.names.length) {
+        $("#duplicate").textContent = t(
+          "Jeder Spieler braucht einen eigenen Namen.",
+          "Use unique names.",
+        );
+        return;
+      }
+      archive();
       game = { c: draft, events: [] };
+      remember();
+      home = false;
+      window.scrollTo(0, 0);
       dialog.close();
       update();
       break;
@@ -514,7 +645,11 @@ document.onclick = (e) => {
       notice(t("Gespeichert", "Saved"));
       break;
     case "load":
+      archive();
       game = read("saved");
+      remember();
+      home = false;
+      window.scrollTo(0, 0);
       dialog.close();
       update();
       break;
@@ -626,6 +761,10 @@ document.onclick = (e) => {
     }
   }
 };
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) document.body.classList.remove("focus");
+});
+remember();
 drawBoard(prefs.alt);
 render();
 if (location.protocol !== "file:" && "serviceWorker" in navigator)

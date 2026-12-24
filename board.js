@@ -13,11 +13,15 @@ function drawBoard(alt) {
     g.closePath();
     g.fillStyle = color;
     g.fill();
-    g.strokeStyle = "#c1b6a1";
+    g.strokeStyle = "#c6c6bf";
     g.lineWidth = 0.68;
     g.stroke();
   }
-  arc(204, "#31343b");
+  const steel = g.createLinearGradient(-115, -170, 115, 170);
+  ["#535960", "#edece7", "#41454a", "#bebfc2", "#2b3034"].forEach((col, i) =>
+    steel.addColorStop(i / 4, col),
+  );
+  arc(204, steel);
   arc(201, "#111216");
   arc(172, "#16171a");
   let red = alt ? "#844cff" : "#d52539",
@@ -36,12 +40,25 @@ function drawBoard(alt) {
     g.translate(0, -186);
     if (i > 5 && i < 15) g.rotate(pi);
     g.fillStyle = "#faf9ee";
-    g.font = "23px Arial";
+    g.font = "bold 22px Arial";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(n, 0, 1, 30);
     g.restore();
   });
+  // Raised wire shadows around the scoring rings.
+  g.save();
+  for (let r of [99, 107, 162, 170]) {
+    g.beginPath();
+    g.arc(0, 0, r, 0, 2 * pi);
+    g.strokeStyle = steel;
+    g.lineWidth = 0.85;
+    g.shadowColor = "#000a";
+    g.shadowBlur = 9;
+    g.shadowOffsetY = 6;
+    g.stroke();
+  }
+  g.restore();
   arc(15.9, green);
   arc(6.35, red);
   let light = g.createLinearGradient(-100, -200, 80, 200);
@@ -88,5 +105,5 @@ function pin({ h, x, y }, i) {
             : [0, 132, 166, 103][mult(h)];
   x ??= Math.sin(a) * r;
   y ??= -Math.cos(a) * r;
-  return `<svg class="pin" style="left:${50 + x / 4.096}%;top:${50 + y / 4.096}%;transform:rotate(${i * 23 - 18}deg)" viewBox="0 0 60 60"><path stroke="white" stroke-width="2" d="M0 60L50 10"/><path stroke="#89939b" stroke-width="5" d="M7 53L27 33"/><path fill="var(--mint)" stroke="#123" d="M35 25V10L48 0L49 11L60 12L50 25Z"/><circle cy="60" r="3" fill="white"/></svg>`;
+  return `<img alt="" src="dart.svg" style="left:${50 + x / 4.096}%;top:${50 + y / 4.096}%;transform:rotate(${i * 21 - 62}deg)">`;
 }

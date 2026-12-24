@@ -40,3 +40,26 @@ for (let [i, n] of numbers.entries())
       m + n,
     );
 console.log("Rules and board OK");
+
+// A reloaded save replaces its own statistics without losing other matches.
+const careerFor = Function(
+  "state",
+  "game",
+  "localStorage",
+  "avg",
+  require("fs").readFileSync("club.js", "utf8") + ";return career",
+);
+const current = play(501, "T20");
+const past = play(501, "S20");
+const career = careerFor(
+  current,
+  { id: "live" },
+  {
+    getItem: () =>
+      JSON.stringify({ matches: { live: current.players, old: past.players } }),
+  },
+  (x, n) => x / n,
+);
+assert.equal(career("a").Darts, 2);
+assert.equal(career("A")["Ø / 3"], 120);
+console.log("Career OK");
