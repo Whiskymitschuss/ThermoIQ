@@ -1,0 +1,42 @@
+const assert = require("node:assert/strict");
+const { replay, routes, hit, numbers } = Function(
+  ["engine.js", "board.js"]
+    .map((f, i) => require("fs").readFileSync(f, "utf8"))
+    .join("\n") + "\nreturn {replay,routes,hit,numbers}",
+)();
+const play = (start, hits, options = {}) =>
+  replay(
+    {
+      start,
+      names: ["A", "B"],
+      out: "Double",
+      legs: 1,
+      sets: 1,
+      bust: true,
+      ...options,
+    },
+    hits.split(" ").map((h) => ({ h })),
+  );
+assert.deepEqual(routes(170, 3, "Double", true), [["T20", "T20", "D25"]]);
+assert.equal(routes(169, 3, "Double", true).length, 0);
+assert.equal(play(170, "T20 T20 D25").winner.high, 170);
+assert.equal(play(60, "T20").players[0].score, 60);
+assert.equal(play(60, "T20", { out: "Master" }).winner.best, 1);
+assert.equal(play(41, "D20").index, 1);
+assert.equal(play(41, "S1 D20").winner.best, 2);
+assert.equal(play(41, "S1 D20", { in: true }).players[0].score, 41);
+assert.equal(play(40, "S20 D20").players[0].total, 0);
+assert.equal(play(501, "T20 T20 T20").players[0].d, 1);
+assert.equal(play(40, "D20 M M M D20", { sets: 2 }).winner.sets, 2);
+for (let [i, n] of numbers.entries())
+  for (let [r, m] of [
+    [60, "S"],
+    [103, "T"],
+    [140, "S"],
+    [166, "D"],
+  ])
+    assert.equal(
+      hit(r * Math.sin((i * Math.PI) / 10), -r * Math.cos((i * Math.PI) / 10)),
+      m + n,
+    );
+console.log("Rules and board OK");

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dartline • Darts</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <strong id="logo"></strong>
+        <nav></nav>
+        <div id="actions"></div>
+      </div>
+    </header>
+    <main>
+      <div class="row heading">
+        <div id="mode"></div>
+        <div id="format"></div>
+      </div>
+      <div class="layout">
+        <section id="arena">
+          <div id="switch"></div>
+          <div id="surface">
+            <div id="disc">
+              <canvas width="4096" height="4096"></canvas>
+              <div id="pins"></div>
+            </div>
+          </div>
+          <div id="zoom"></div>
+          <div id="pad" hidden></div>
+        </section>
+        <aside aria-live="polite"></aside>
+      </div>
+    </main>
+    <dialog></dialog>
+    <div id="toast"></div>
+    <script src="engine.js"></script>
+    <script src="board.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
